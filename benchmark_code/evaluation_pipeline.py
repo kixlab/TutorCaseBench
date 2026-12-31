@@ -379,6 +379,7 @@ def validate_evaluation_schema(eval_result: dict, category_id: str, case_num: st
         errors.append(f"criteria_scores.len={len(scores)} expected={len(expected_ids)}")
 
     total = 0
+    seen_ids = set()
     for idx, cs in enumerate(scores, start=1):
         path = f"criteria_scores[{idx}]"
         if not isinstance(cs, dict):
@@ -388,6 +389,10 @@ def validate_evaluation_schema(eval_result: dict, category_id: str, case_num: st
             errors.append(f"{path}.criterion_id={cid!r}")
         elif cid not in expected_ids:
             errors.append(f"{path}.unknown_criterion_id={cid}")
+        elif cid in seen_ids:
+            errors.append(f"{path}.criterion_id_duplicate={cid}")
+        else:
+            seen_ids.add(cid)
         sc = cs.get("score")
         if sc not in (0, 1):
             errors.append(f"{path}.score={sc!r}")
